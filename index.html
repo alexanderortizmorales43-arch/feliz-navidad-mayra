@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz Navidad, Mayra</title>
+<meta name="claude:search" content="A Christmas greeting page with an animated, lit Christmas tree in falling snow. A button opens a letter for Mayra Ortiz. Credits Alexander as the programmer.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#071226;color:#fdf3dc;font-family:Lora,Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+header{position:relative;text-align:center;padding:14px 10px 0;pointer-events:none}
+h1{font:400 clamp(2.2rem,8vw,4.2rem)/1.1 'Great Vibes',cursive;margin:0;text-shadow:0 0 18px #ffcf6b88}
+footer{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));text-align:center}
+button{font:1rem Lora,Georgia,serif;border:0;border-radius:40px;padding:13px 28px;background:#b3132f;color:#fff;box-shadow:0 0 22px #ff4d6a99;cursor:pointer}
+footer p{margin:9px 0 0;font-size:.85rem;text-shadow:0 1px 4px #000}
+dialog{width:min(88vw,460px);max-height:82%;overflow:auto;border:0;border-radius:6px;padding:28px 26px;background:#fbf4e4;color:#3a2318;line-height:1.7;box-shadow:0 0 0 7px #b3132f,0 20px 60px #000}
+dialog[open]{animation:abrir .8s ease-out}
+dialog::backdrop{background:#020714cc}
+dialog h2{font:400 2.4rem 'Great Vibes',cursive;margin:0;color:#9d1029}
+@keyframes abrir{from{opacity:0;transform:translateY(60px) scale(.6) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header><h1>Feliz Navidad, Mayra</h1></header>
+<footer>
+<button id="abrir">💌 Abrir tu carta</button>
+<audio id="audio" preload="auto" loop><source src="cancion.mp3" type="audio/mpeg"><source src="cancion.m4a" type="audio/mp4"></audio>
+<p>Programado con cariño por Alexander</p>
+</footer>
+<dialog id="carta">
+<h2>Querida Mayra:</h2>
+<p>Quise regalarte algo que no viniera de una tienda, así que hice este árbol para ti.</p>
+<p>Me gustas. Me gusta cómo se siente pensar en ti, y en estas fechas quería que lo supieras de una forma bonita.</p>
+<p>No tienes que responder nada de inmediato. Solo espero que esta lucecita te saque una sonrisa y que tengas una Navidad tan linda como tú.</p>
+<p>Con cariño,<br><strong>Alexander</strong></p>
+<form method="dialog"><button>Cerrar carta</button></form>
+</dialog>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,D,fondo,luces,bolas,nieve,cx,top_,alto,ancho;
+const r=(a,b)=>a+Math.random()*(b-a);
+function circulo(g,px,py,rad,color){g.fillStyle=color;g.beginPath();g.arc(px,py,rad,0,7);g.fill()}
+function armar(){
+  D=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;
+  c.width=W*D;c.height=H*D;
+  fondo=document.createElement('canvas');fondo.width=c.width;fondo.height=c.height;
+  const g=fondo.getContext('2d');g.scale(D,D);g.lineCap='round';
+  alto=Math.max(200,Math.min(H-240,W*1.35));
+  cx=W/2;top_=Math.max(115,(H-alto)/2);ancho=Math.min(W*.44,alto*.4);
+  const base=top_+alto;
+  let s=g.createLinearGradient(0,0,0,H);
+  s.addColorStop(0,'#050c1f');s.addColorStop(.75,'#163058');s.addColorStop(1,'#31507d');
+  g.fillStyle=s;g.fillRect(0,0,W,H);
+  for(let i=0;i<180;i++)circulo(g,r(0,W),r(0,H*.7),r(.3,1.3),'#fff9');
+  g.fillStyle='#dce9fb';g.beginPath();g.ellipse(cx,base+H*.2,W*.9,H*.2,0,0,7);g.fill();
+  s=g.createLinearGradient(cx-20,0,cx+20,0);
+  s.addColorStop(0,'#2b160b');s.addColorStop(.5,'#6b3d1f');s.addColorStop(1,'#2b160b');
+  g.fillStyle=s;g.fillRect(cx-ancho*.09,base-alto*.14,ancho*.18,alto*.15);
+  // agujas de pino, de abajo hacia arriba
+  for(let n=2600,i=0;i<n;i++){
+    const t=1-i/n, piso=(t*7)%1;
+    const medio=ancho*t*(.72+.34*piso);
+    const lado=r(-1,1), px=cx+lado*medio, py=top_+alto*.9*t+r(-8,8)+Math.abs(lado)*12*t;
+    const luz=20+piso*-6+(1-Math.abs(lado))*8+r(-5,9);
+    g.strokeStyle=`hsl(${r(135,165)} ${r(45,65)}% ${luz}%)`;
+    g.lineWidth=1.2;g.beginPath();
+    for(let k=0;k<9;k++){
+      const a=Math.PI/2+lado*.9+r(-1.2,1.2),l=r(6,17)*Math.max(.55,alto/650);
+      g.moveTo(px,py);g.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);
+    }
+    g.stroke();
+    if(Math.random()<.035)circulo(g,px,py,r(1,2.6),'#eef6ff');
+  }
+  // regalos
+  [[-.75,.55,'#b3132f'],[-.3,.38,'#1f6fb2'],[.35,.5,'#d99a1e'],[.82,.36,'#7a2d8c']].forEach(([dx,t,col])=>{
+    const l=ancho*t*.7,px=cx+dx*ancho-l/2,py=base-l*.7;
+    g.fillStyle=col;g.fillRect(px,py,l,l*.85);
+    g.fillStyle='#fbe7a1';g.fillRect(px+l*.43,py,l*.14,l*.85);g.fillRect(px,py+l*.3,l,l*.12);
+    g.strokeStyle='#fbe7a1';g.lineWidth=3;g.beginPath();
+    g.ellipse(px+l*.38,py-4,l*.14,5,.4,0,7);g.ellipse(px+l*.62,py-4,l*.14,5,-.4,0,7);g.stroke();
+  });
+  const punto=(t,u)=>[cx+u*ancho*t*.85,top_+alto*.9*t];
+  luces=[];
+  for(let i=0;i<150;i++){
+    const t=i/150*.85+.12,v=t*38,[px,py]=punto(t,Math.sin(v));
+    if(Math.cos(v)>-.35)luces.push({px,py:py+Math.cos(v)*9,f:r(0,7),h:[45,0,200,125,310][i%5]});
+  }
+  bolas=[];
+  for(let i=0;i<34;i++){
+    const t=.17+i/34*.77,[px,py]=punto(t,Math.sin(i*2.4)*.92);
+    bolas.push({px,py,R:Math.max(4,alto*.017*r(.8,1.25)),h:[350,44,215,285][i%4],f:r(0,7)});
+  }
+  nieve=Array.from({length:260},()=>({px:r(0,W),py:r(0,H),R:r(.6,3.4),f:r(0,7)}));
+}
+function estrella(px,py,R,giro){
+  x.beginPath();
+  for(let i=0;i<10;i++){const a=giro+i*Math.PI/5-Math.PI/2,d=i%2?R*.45:R;x.lineTo(px+Math.cos(a)*d,py+Math.sin(a)*d)}
+  x.closePath();x.fill();
+}
+let chispas=[];
+addEventListener('pointerdown',e=>{for(let i=0;i<30;i++)chispas.push({px:e.clientX,py:e.clientY,vx:r(-3,3),vy:r(-4,2),v:1,h:r(0,360)})});
+function cuadro(ms){
+  const t=quieto?0:ms/1000;
+  x.setTransform(1,0,0,1,0,0);x.drawImage(fondo,0,0);x.setTransform(D,0,0,D,0,0);
+  for(const b of bolas){
+    const px=b.px+Math.sin(t*1.5+b.f)*1.5,g=x.createRadialGradient(px-b.R*.35,b.py-b.R*.35,1,px,b.py,b.R);
+    g.addColorStop(0,'#fff');g.addColorStop(.3,`hsl(${b.h} 85% 55%)`);g.addColorStop(1,`hsl(${b.h} 80% 20%)`);
+    circulo(x,px,b.py,b.R,g);
+  }
+  x.globalCompositeOperation='lighter';
+  for(const l of luces){
+    const b=.55+.45*Math.sin(t*3+l.f);
+    circulo(x,l.px,l.py,9,`hsla(${l.h},100%,60%,${b*.18})`);
+    circulo(x,l.px,l.py,2.6,`hsla(${l.h},100%,75%,${.3+b*.7})`);
+  }
+  x.globalCompositeOperation='source-over';
+  x.save();x.shadowColor='#ffd45a';x.shadowBlur=30+Math.sin(t*2)*15;x.fillStyle='#ffe07a';
+  estrella(cx,top_,alto*.05,Math.sin(t)*.15);x.restore();
+  for(const n of nieve){
+    if(!quieto){n.py+=n.R*.35;n.px+=Math.sin(t+n.f)*.4;if(n.py>H){n.py=-5;n.px=r(0,W)}}
+    circulo(x,n.px,n.py,n.R,'#ffffffcc');
+  }
+  chispas=chispas.filter(p=>(p.v-=.02)>0);
+  for(const p of chispas){p.px+=p.vx;p.py+=p.vy;p.vy+=.08;x.fillStyle=`hsla(${p.h},100%,70%,${p.v})`;estrella(p.px,p.py,5*p.v+1,p.v*6)}
+  requestAnimationFrame(cuadro);
+}
+addEventListener('resize',armar);
+const audio=document.getElementById('audio');
+function tocar(){
+  if(!audio.paused)return;
+  if(audio.currentTime<50)audio.currentTime=50;
+  audio.play().catch(()=>{});
+}
+tocar();
+addEventListener('pointerdown',tocar);
+addEventListener('keydown',tocar);
+document.getElementById('abrir').onclick=()=>{document.getElementById('carta').showModal();tocar()};
+armar();requestAnimationFrame(cuadro);
+</script>
+</body>
+</html>
